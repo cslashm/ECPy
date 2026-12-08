@@ -16,7 +16,6 @@
 from builtins import int,pow
 
 import hashlib
-import random
 import binascii
 
 from ecpy.curves     import Curve,Point
@@ -141,12 +140,12 @@ class Borromean:
         r0 = 0
         sha256_e0 = self._hash()
         for i in range (0,ring_count):
-            k[i] = random.randint(1,order)
+            k[i] = ecrand.rnd(order)
             kiG = k[i]*G
             j0 = pv_keys_index[i]
             e_ij = _point_to_bytes(kiG)               
             for j in range(j0+1, rsizes[i]):
-                s[r0+j] = random.randint(1,order)
+                s[r0+j] = ecrand.rnd(order)
                 e_ij = _borromean_hash(m,e_ij,i,j, self._hash) 
                 e_ij = int.from_bytes(e_ij,'big')
                 sG_eP = s[r0+j]*G + e_ij*pubkeys[r0+j].W
@@ -162,7 +161,7 @@ class Borromean:
             e_ij = _borromean_hash(m,e0,i,0, self._hash)
             e_ij = int.from_bytes(e_ij,'big')
             for j in range(0, j0):
-                s[r0+j] = random.randint(1,order)           
+                s[r0+j] = ecrand.rnd(order)           
                 sG_eP = s[r0+j]*G + e_ij*pubkeys[r0+j].W
                 e_ij = _borromean_hash(m,_point_to_bytes(sG_eP),i,j+1, self._hash)
                 e_ij = int.from_bytes(e_ij,'big')
