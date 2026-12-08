@@ -22,8 +22,15 @@ from ecpy.formatters import decode_sig, encode_sig
 import random
 import hmac
 
+# Per-signature secret numbers must come from the operating system's
+# generator. The module-level `random` functions use a Mersenne Twister
+# whose state can be recovered from its outputs, and one signature plus
+# its secret number gives the private key.
+_sysrand = random.SystemRandom()
+
 def rnd(q):
-    """ Returns a random number less than q, with the same bits length than q
+    """ Returns a random number in [1, q-1], with the same bits length than q,
+    drawn from the operating system's generator (random.SystemRandom).
 
     Args:
         q (int)         : field/modulo
@@ -33,8 +40,8 @@ def rnd(q):
     """
     nbits = q.bit_length()
     while True:
-        k = random.getrandbits(nbits)
-        if k<q:
+        k = _sysrand.getrandbits(nbits)
+        if 0<k<q:
             return k
 
 
